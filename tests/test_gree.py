@@ -47,8 +47,21 @@ class GreeTests(unittest.TestCase):
     def test_capabilities(self):
         caps = generators.get_generator('gree').capabilities
         self.assertEqual(caps.fan_modes, ['auto', 'low', 'mid', 'high'])
-        self.assertEqual(caps.swing_modes, ['off', 'vertical'])
+        self.assertEqual(
+            caps.swing_modes,
+            ['off', 'vertical', 'highest', 'middle_high', 'middle', 'middle_low', 'lowest'],
+        )
         self.assertEqual(caps.frequency, 38000)
+
+    def test_fixed_swing_positions(self):
+        generator = generators.get_generator('gree')
+        state_mid_high = generators.gree.generate_state('heat', 26, 'high', swing_v='middle_high')
+        self.assertEqual(state_mid_high[0] & (1 << 6), 0)
+        self.assertEqual(state_mid_high[4], 3)
+        self.assertEqual(
+            generator.generate('heat', 26, 'high', swing_mode='middle_high'),
+            generators.gree.generate_raw('heat', 26, 'high', swing_v='middle_high'),
+        )
 
     def test_midea_is_retired(self):
         """The name never described a protocol, so it must not come back.
